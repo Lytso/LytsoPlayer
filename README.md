@@ -1,11 +1,56 @@
-<div align="center">
+# Video Player State Changes
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+- **New Files**:
+  - `README.md` 
+  - `src/components/VideoPlayer.tsx`
+  - `src/lib/utils.ts`
+- **Modified Files**:
+  - `metadata.json` 
+  - `src/App.tsx` (fullscreen layout in main, rounded UI elements, theme tweaks, LytsoPlayer title, responsive input bar, friendly empty state)
+  - `package.json` 
+  - `src/components/VideoPlayer.tsx` (bug fixes, AMOLED theme, rounded corners, controls overhaul, error state for unsupported media/images, settings menu, custom sliders)
+- **Bugs Fixed**:
+  - `VideoPlayer.tsx`: Fixed infinite render loop / flickering caused by having `isPlaying` in the `useEffect` dependency array.
+  - Video initialization now correctly loads and attempts autoplay once buffered via HLS or native playback.
+  - Added an `hasError` state for catching images, unsupported media, and invalid links to prevent freezing / flickering.
+  - Fixed the speed slider to scale perfectly non-linearly, positioning `1x` accurately at 50%, enabling dragging all the way through the slider bounds, properly scaling down to `0.25x` and mapping up to `2x`.
+- **Performance Optimizations (High Speed Lag Fix)**:
+  - Applied aggressive CPU offloading via `will-change-[filter,transform]` and `translateZ(0)` forced hardware-acceleration rendering onto the GPU for saturation and sharpness filters.
+  - Implemented `lastUpdateRef` throttling on video `onTimeUpdate` to max 10 FPS rate-limit the React re-render cycle, saving massive CPU cycles previously wasted on high-speed playback rapid `setState` thrashing.
+  - Enabled lower-latency HLS tuning: `maxBufferLength` and `maxMaxBufferLength` increased for high-speed playback, with worker threads offloading compilation constraints.
+- **Aesthetic Polish & Features**:
+  - Restructured the header into a much more compact, minimalist layout using `flex-row` across the board, reducing height on small mobile screens drastically to prevent three-row stacking.
+  - Reduced sizes of header elements overall (buttons, inputs) adapting smoothly up to desktop.
+  - Replaced strong solid white button hover effects with subtle border lightening (`hover:border-white/40`) to maintain a clean dark interface without blinding flashes on hover.
+  - Form input and secondary buttons now follow the same understated hover highlight treatment, extending this to focus states (`focus:border-white/40`) as well.
+  - Unified the entire visual aesthetic of all dialogs, menus, and empty states: Everything now consistently uses `border-white/20` (or `border-white/10`) and `rounded-xl` for a totally cohesive look across both the App boundaries and Player internals, replacing previous mismatched `zinc` backgrounds and irregular border radii. The menus (About dropdown, Settings) specifically use a modern `bg-black/60` transparent background without blur, for a cleaner and more direct glass-like opacity, with appropriately dark nested elements (`bg-black/40` for inner segmented controls).
+  - Fixed mobile responsive layout in the header: Forced header into a single flex row and ensured the URL input accurately shrinks (`min-w-0`), preventing the logo from awkwardly stacking on top of the search bar on smaller devices.
+  - Disabled global text selection across the site to make it feel more like a native app (added `select-none` to root container).
+  - Added a smart hover-intent delay (400ms) to the `About` and `Settings` dropdowns so they don't abruptly close if the user's mouse briefly leaves them, creating a smoother native app feel.
+  - Adjusted the Volume slider expansion animation to use an `overflow-hidden` mask with a fixed inner width, preventing the thumb (circle) from physically shifting during the layout transition.
+  - Reduced the gap between the player's control buttons and the time display to make the layout feel more connected and natural.
+  - Allowed the main URL input field to endlessly stretch and use up available width dynamically on larger screens by replacing harsh max-width constraints and removing center justification.
+  - Main title updated to `LytsoPlay` (no longer fully uppercase) and rebuilt as an interactive dropdown showcasing personal social links (Telegram, Instagram, Discord) with a clean 'about' indicator and a subtle hover/button effect that doesn't wash out the logo.
+  - Cleaned up the settings menu by removing the 'Sharpness' (contrast) slider for a more concise UI without confusing effects.
+  - Reduced the brightness of the header bottom border (`border-white/10`) to better match the minimalist pure-black AMOLED aesthetic.
+  - Added `flex-1` layout to the search form so it stretches fully across the device appropriately.
+  - "No Video Loaded" box is now much friendlier, using rounded corners and better copy.
+  - Added an intelligent auto-hide system for the bottom bar: It now hides after 3 seconds of inactivity, reappears immediately on mouse movement, and stays open indefinitely if the video is paused or if the settings menu is open.
+  - Added a new Settings Menu dropdown (the gear icon) offering intuitive playback speed adjustments, standard saturation/color tweaking, and image sharpness via a proxy contrast slider without affecting overall layout/performance.
+  - Reduced gap between logo and search bar in the header.
+  - Reduced the size of the settings menu for a tighter, more compact design without taking up so much screen space.
+  - Re-centered the Speed setting slider by recalculating boundaries so `1x` speed lives perfectly centered with other sliders.
+- **Dependencies**:
+  - `hls.js`
+  - `clsx`
+  - `tailwind-merge`
 
-  <h1>Built with AI Studio</h2>
-
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+- **Recent Fixes**:
+  - `App.tsx` & `Playlist.tsx`: Fixed the calculation and position of the "Close Video" button when opening and closing the playlist. Instead of jumping down vertically across the screen with an incorrect offset (`top-[420px]`), the button now maintains a stable top alignment (`top-16 sm:top-20`) and smoothly shifts horizontally to the left side of the open playlist on larger screens, staying fully visible and accessible without dropping to the bottom of the screen.
+  - Added a dedicated Close Video action directly in the header bar for quick, zero-layout-shift access.
+  - Added "Feito com ❤️ por Lytso" credits to the project settings and about menu.
+  - Created `SEE-WEB.md` architectural and layout guide.
+  - `VideoPlayer.tsx`: Modified play/pause functionality so the video can only be paused or played via a click when the player controls are already visible, otherwise clicking only shows the controls.
+  - `VideoPlayer.tsx`: Adjusted volume behaviour so clicking mute/unmute correctly returns volume to 1 if it was previously dragged to 0 manually.
+  - `VideoPlayer.tsx`: Removed the black background from the volume icon to maintain styling consistency with the play/pause button.
+  - `VideoPlayer.tsx`: Improved parameter precision (steps) on both the volume slider (from 0.05 to 0.01) and progress timeline slider (from 1 to 0.1).

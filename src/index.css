@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #000000;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Complete suppression of native browser, WebKit, Blink & Google Cast video overlays */
+video::-webkit-media-controls,
+video::-webkit-media-controls-enclosure,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-overlay-enclosure,
+video::-webkit-media-controls-overlay-play-button,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-current-time-display,
+video::-webkit-media-controls-time-remaining-display,
+video::-webkit-media-controls-timeline,
+video::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-fullscreen-button,
+video::-internal-media-controls-overlay-cast-button,
+video::-internal-media-controls-button-panel,
+video::-internal-media-controls-loading-panel,
+video::-webkit-media-remoting-cast-button {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  -webkit-appearance: none !important;
+}
+
+@keyframes quickSeekFade {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes quickSeekBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes seekArrowFlowRight {
+  0%, 100% {
+    opacity: 0.3;
+    transform: translateX(-2px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateX(2px);
+  }
+}
+
+@keyframes seekArrowFlowLeft {
+  0%, 100% {
+    opacity: 0.3;
+    transform: translateX(2px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateX(-2px);
+  }
+}
+
+.animate-seek-arrow-1 {
+  animation: seekArrowFlowRight 0.6s infinite ease-in-out;
+  animation-delay: 0ms;
+}
+
+.animate-seek-arrow-2 {
+  animation: seekArrowFlowRight 0.6s infinite ease-in-out;
+  animation-delay: 120ms;
+}
+
+.animate-seek-arrow-3 {
+  animation: seekArrowFlowRight 0.6s infinite ease-in-out;
+  animation-delay: 240ms;
+}
+
+.animate-seek-arrow-1-rev {
+  animation: seekArrowFlowLeft 0.6s infinite ease-in-out;
+  animation-delay: 0ms;
+}
+
+.animate-seek-arrow-2-rev {
+  animation: seekArrowFlowLeft 0.6s infinite ease-in-out;
+  animation-delay: 120ms;
+}
+
+.animate-seek-arrow-3-rev {
+  animation: seekArrowFlowLeft 0.6s infinite ease-in-out;
+  animation-delay: 240ms;
+}
+
+/* Ensure mobile landscape with compact vertical height remains perfectly proportionate */
+@media (orientation: landscape) and (max-height: 520px) {
+  .settings-panel {
+    max-height: calc(100dvh - 4rem) !important;
+    padding: 0.65rem !important;
+    gap: 0.5rem !important;
+  }
+}
+

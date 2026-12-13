@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>LytsoPlay - Minimalist Video Player</title>
+    <meta name="description" content="Minimalist, modern and ultra-fast video player by Lytso." />
+    <meta property="og:title" content="LytsoPlay - Minimalist Video Player" />
+    <meta property="og:description" content="Minimalist, modern and ultra-fast video player by Lytso." />
+    <script>
+      (function () {
+        var NativeWebSocket = window.WebSocket;
+        if (NativeWebSocket) {
+          var WrappedWebSocket = function (url, protocols) {
+            var isVite =
+              protocols === 'vite-hmr' ||
+              protocols === 'vite-ping' ||
+              (Array.isArray(protocols) && (protocols.indexOf('vite-hmr') !== -1 || protocols.indexOf('vite-ping') !== -1));
+            if (isVite) {
+              var target = new EventTarget();
+              target.url = String(url || '');
+              target.readyState = 1;
+              target.protocol = typeof protocols === 'string' ? protocols : 'vite-hmr';
+              target.extensions = '';
+              target.bufferedAmount = 0;
+              target.binaryType = 'blob';
+              target.send = function () {};
+              target.close = function () { target.readyState = 3; };
+              setTimeout(function () {
+                var evt = new Event('open');
+                if (typeof target.onopen === 'function') target.onopen(evt);
+                target.dispatchEvent(evt);
+              }, 0);
+              return target;
+            }
+            return protocols !== undefined ? new NativeWebSocket(url, protocols) : new NativeWebSocket(url);
+          };
+          WrappedWebSocket.prototype = NativeWebSocket.prototype;
+          WrappedWebSocket.CONNECTING = 0;
+          WrappedWebSocket.OPEN = 1;
+          WrappedWebSocket.CLOSING = 2;
+          WrappedWebSocket.CLOSED = 3;
+          window.WebSocket = WrappedWebSocket;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
